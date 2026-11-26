@@ -1,0 +1,14 @@
+# Byggkataloger
+build/
+cmake-build-*/
+
+# IDE-filer
+.idea/
+.vscode/
+
+# Kompilerade filer (ska inte finnas i repot)
+*.o
+*.obj
+*.exe
+*.out
+/passagesystem
