@@ -1,0 +1,98 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+#include "card_list.h"
+#include "input.h"
+
+static void setup_console(void){
+
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+}
+
+static void print_menu(void){
+
+    printf("\n===== PASSAGESYSTEM =====\n");
+    printf("1. Öppna dörren på distans\n");
+    printf("2. Lista alla kort\n");
+    printf("3. Lägg till kort\n");
+    printf("4. Ändra behörighet\n");
+    printf("5. Simulera kortskanning\n");
+    printf("6. Avsluta\n");
+}
+
+static void add_card(CardList *cards){
+
+    char number[CARD_NUMBER_MAX_LEN + 1];
+
+    if (read_line("Ange kortnummer (4-16 siffror): ", number, sizeof number) != 0) {
+        return;
+    }
+    if (!card_number_is_valid(number)) {
+        printf("Ogiltigt kortnummer. Ange %d-%d siffror.\n",
+               CARD_NUMBER_MIN_LEN, CARD_NUMBER_MAX_LEN);
+        return;
+    }
+
+    if (card_list_find(cards, number) != NULL) {
+        printf("Kort %s finns redan i registret.\n", number);
+        return;
+    }
+
+    if (!card_list_add(cards, number, false)) {
+        printf("Kunde inte lägga till kortet (minnesfel).\n");
+        return;
+    }
+    printf("Kort %s tillagt (utan behörighet).\n", number);
+}
+
+int main(void){
+
+    CardList cards;
+    int choice = 0;
+    int running = 1;
+
+    setup_console();
+
+    if (!card_list_init(&cards)) {
+        fprintf(stderr, "Kunde inte allokera minne för kortregistret.\n");
+        return EXIT_FAILURE;
+    }
+
+    while (running) {
+        print_menu();
+        read_int("Val: ", 1, 6, &choice);
+
+        switch (choice) {
+        case 1:
+            printf("Öppna dörren - inte implementerat ännu.\n");
+            break;
+        case 2:
+            card_list_print(&cards);
+            break;
+        case 3:
+            add_card(&cards);
+            break;
+        case 4:
+            printf("Ändra behörighet - inte implementerat ännu.\n");
+            break;
+        case 5:
+            printf("Simulera kortskanning - inte implementerat ännu.\n");
+            break;
+        case 6:
+            running = 0;
+            break;
+        default:
+            break;
+        }
+    }
+
+    card_list_free(&cards);
+    printf("Programmet avslutas.\n");
+    return EXIT_SUCCESS;
+}
