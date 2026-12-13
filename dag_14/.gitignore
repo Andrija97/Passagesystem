@@ -1,0 +1,16 @@
+build/
+cmake-build-*/
+
+.idea/
+.vscode/
+
+*.o
+*.obj
+*.exe
+*.out
+/passagesystem
+
+cards.txt
+cards.txt.tmp
+cards.txt.bak
+passage_test_tmp.txt*
