@@ -1,6 +1,5 @@
 #ifndef TEST_UTIL_H
 #define TEST_UTIL_H
-
 #include <stdio.h>
 
 typedef struct {

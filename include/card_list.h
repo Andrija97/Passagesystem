@@ -1,5 +1,6 @@
 #ifndef CARD_LIST_H
 #define CARD_LIST_H
+
 #include <stdbool.h>
 #include <stddef.h>
 #include "card.h"

@@ -1,6 +1,8 @@
 #ifndef DOOR_H
 #define DOOR_H
+
 #include <stdbool.h>
+
 #define DOOR_SIGNAL_SECONDS 3
 
 typedef enum {

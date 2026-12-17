@@ -76,7 +76,6 @@ bool card_list_append(CardList *list, const Card *card){
 bool card_list_add(CardList *list, const char *number, bool has_access){
 
     Card card;
-
     strncpy(card.number, number, CARD_NUMBER_MAX_LEN);
     card.number[CARD_NUMBER_MAX_LEN] = '\0';
     card.has_access = has_access;
