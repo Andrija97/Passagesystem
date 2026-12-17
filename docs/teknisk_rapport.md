@@ -2,8 +2,8 @@
 
 **Kurs:** Programmering i C – Examinerande moment 3 (Teknisk dokumentation och reflektion)
 **Underlag:** Examinerande moment 1, passagesystemet i C
-**Repository:** `<länk till privat repo>` – rapporten avser taggen `v1.0`
-**Status:** Utkast (dag 14)
+**Repository:** <https://github.com/Andrija97/Passagesystem> – rapporten avser taggen `v1.0`
+**Version:** Slutversion, avser kod-version `v1.0`
 
 ---
 
@@ -134,13 +134,15 @@ Resultat från funktioner som kan misslyckas returneras som enum-värden i stäl
 **Från en ren utcheckning:**
 
 ```bash
-git clone <repo-url> passagesystem
+git clone https://github.com/Andrija97/Passagesystem.git passagesystem
 cd passagesystem
 cmake -S . -B build                 # Windows/MinGW: lägg till -G "MinGW Makefiles"
 cmake --build build
 ctest --test-dir build --output-on-failure
 ./build/passagesystem               # Windows: .\build\passagesystem.exe
 ```
+
+Bygget har kontrollerats från en ren kopia av källkoden i både Debug- och Release-läge (`-DCMAKE_BUILD_TYPE=Release`) med `-DPASSAGE_WERROR=ON`, utan varningar och med alla tester godkända.
 
 Programmet tar en valfri sökväg till datafilen som argument (standard är `cards.txt` i arbetskatalogen). Det finns inga externa beroenden utöver standardbiblioteket. På Windows används dessutom `windows.h` (`SetConsoleOutputCP`, `Sleep`, `MoveFileExA`).
 
@@ -297,7 +299,7 @@ Ordningen valdes så att alla funktionella krav var klara efter en knapp halvtid
 
 ### 7.2 Spårbarhet i Git och dagbok
 
-Varje fel fick ett ID (F1–F14) som används på tre ställen: i dagboken (reproduktion, undersökning, åtgärd, kontroll), i tabellen över kända fel i README och i commit-meddelandet (`fix(F7): ...`). Det går därför att följa ett fel från upptäckt till ändrad kodrad, t.ex. med `git log --grep="F11" -p`, som visar commiten och exakt vilka rader som ändrades. Commit-meddelandena följer formatet `typ: beskrivning` (`feat`, `fix`, `refactor`, `test`, `build`, `docs`), så att historiken visar vad som är ny funktion och vad som är rättning. Dagboken fungerade som en enkel backlog: observationer som inte åtgärdades direkt fördes in under "Nästa steg" eller "Observation" och togs upp en senare dag (t.ex. F7, som observerades dag 3 och åtgärdades dag 9).
+Varje fel fick ett ID (F1–F14) som används på tre ställen: i dagboken (reproduktion, undersökning, åtgärd, kontroll), i felavsnittet i README och i commit-meddelandet (`fix(F7): ...`). Det går därför att följa ett fel från upptäckt till ändrad kodrad, t.ex. med `git log --grep="F11" -p`, som visar commiten och exakt vilka rader som ändrades. Commit-meddelandena följer formatet `typ: beskrivning` (`feat`, `fix`, `refactor`, `test`, `build`, `docs`), så att historiken visar vad som är ny funktion och vad som är rättning. Dagboken fungerade som en enkel backlog: observationer som inte åtgärdades direkt fördes in under "Nästa steg" eller "Observation" och togs upp en senare dag (t.ex. F7, som observerades dag 3 och åtgärdades dag 9).
 
 ### 7.3 Vad som fungerade väl
 

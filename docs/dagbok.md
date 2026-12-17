@@ -613,3 +613,92 @@ När matrisen fylldes i saknade **K1 (öppna dörren på distans)** ett automati
 **Commits:**
 - `test: testsvit för dörren (K1)`
 - `docs: utkast till teknisk rapport`
+
+---
+
+## Dag 15 – Slutgranskning, version 1.0 och inlämning
+
+**Mål:** Kontrollera att allt som lämnas in stämmer överens: koden, testerna, README och rapporten. Därefter tagga version 1.0 och exportera rapporten till PDF.
+
+**Gjort:**
+
+### 1. Rapporten mot koden
+Alla funktions-, typ- och filnamn som nämns i rapporten söktes upp i `src/`, `include/` och `tests/` (37 namn). Samtliga fanns, så rapporten beskriver den kod som faktiskt lämnas in och ingen äldre version.
+
+### 2. Bygge från ren utcheckning
+Projektet kopierades till en tom katalog utan byggfiler och byggdes från början, för att utesluta att något bara fungerar tack vare gamla filer i `build/`.
+
+| Konfiguration | Flaggor | Varningar | `ctest` |
+|---------------|---------|-----------|---------|
+| Debug | `-DPASSAGE_WERROR=ON` | 0 | 100 % (123 kontroller, 0 fel) |
+| Release | `-DCMAKE_BUILD_TYPE=Release -DPASSAGE_WERROR=ON` | 0 | 100 % (123 kontroller, 0 fel) |
+
+Release bygger med `-O3 -DNDEBUG`. Med optimering analyserar GCC koden djupare och kan ge varningar som inte syns i Debug (till exempel variabler som kanske används oinitierade). Inga nya varningar dök upp.
+
+### 3. Slutlig README
+- Status ändrad till **Klar – v1.0**.
+- Nytt avsnitt **Testresultat (v1.0)** med antal kontroller per svit och hur testerna körs.
+- Nytt avsnitt **Förbättringar efter testning** (VG-krav). Där sammanfattas vad testningen ledde till: robust inmatning (F7, F8, F13), validering av fil och säker sparning (F10–F12) samt överflödsskydd (F14).
+- Avsnittet "Kända fel" bytte namn till **Fel som hittats och åtgärdats**, eftersom alla fel F1–F14 är åtgärdade.
+- Nytt avsnitt **Kända begränsningar**: bara testat på Windows, datum valideras inte fullt ut (`2026-02-31` godkänns), kort kan inte tas bort och datafilen är inte skyddad mot två samtidiga instanser.
+
+### 4. Rapporten i PDF
+Rapporten skrivs i Markdown (`docs/teknisk_rapport.md`) och exporterades till `docs/teknisk_rapport.pdf` genom att göra om den till HTML och skriva ut den med webbläsaren.
+
+**Observation:** I den första PDF:en syntes två formateringsfel:
+- Fetstil som innehöll kod (t.ex. **`access_check`**) visades med synliga `**`.
+- I tabellcellen för T9 visades `echo 2 \| ...` med ett omvänt snedstreck.
+
+**Åtgärd:** Kodavsnitt plockas nu ut innan fetstil och tabeller tolkas, och sätts tillbaka efteråt. Ett omvänt snedstreck före `|` tas bort inne i tabellceller.
+
+**Kontroll:** Den genererade HTML-filen innehåller 0 kvarvarande `**` och 0 `\|`. PDF:en är cirka 11 sidor.
+
+Detta räknas inte som ett fel i programmet (inget F-nummer). Lärdomen är ändå densamma som för F12: det som ser rätt ut i källfilen behöver inte se rätt ut i det som läsaren faktiskt får. Därför ska slutprodukten alltid kontrolleras, inte bara källfilen.
+
+### 5. Version 1.0
+```
+git tag -a v1.0 -m "Passagesystem v1.0 - inlämning"
+git push origin main --tags
+```
+Taggen gör det möjligt att se exakt vilken kod rapporten och testresultaten gäller, även om repot ändras senare.
+
+**Insamlat slutresultat:**
+
+| Mått | Värde |
+|------|-------|
+| Funktionella krav (K1–K7) | 7 av 7 uppfyllda och testade |
+| Kvalitetskrav (Q1–Q5) | 5 av 5 uppfyllda |
+| Fel hittade och åtgärdade | 14 (F1–F14), 0 kända kvarvarande |
+| Automatiska kontroller | 123 i 5 sviter, 0 fel |
+| Manuella testfall i rapporten | 14 (T1–T14) |
+| Kompilatorvarningar (`-Wall -Wextra -Wpedantic`) | 0 |
+
+### Sammanställning av hela projektet
+
+| Dag | Innehåll | Fel hittade | Fel åtgärdade |
+|-----|----------|-------------|---------------|
+| 1 | Projektstart, CMake och huvudmeny | – | – |
+| 2 | `Card`, dynamisk array, lägg till och lista | F1, F2 | – |
+| 3 | Säker inmatning med `fgets` | F7 (observation) | F1, F2 |
+| 4 | Validering av kortnummer och dubblettkontroll | F3 | F3 |
+| 5 | Ändra behörighet | – | – |
+| 6 | Dörr och statuslampa (3 s) | F4 | – |
+| 7 | Kortskanning | – | F4 |
+| 8 | Kodgranskning och strängare varningar | F5, F6 | F5, F6 |
+| 9 | För långa rader och EOF | F8 | F7, F8 |
+| 10 | Spara och läsa in registret | F9, F10 | F9 |
+| 11 | Validering av fil och säker sparning | F11, F12 | F10, F11, F12 |
+| 12 | Automatiska tester (CTest) | F13 | F13 |
+| 13 | Refaktorering: `access` och `menu` | F14 | F14 |
+| 14 | Teknisk rapport och test för dörren | – | – |
+| 15 | Slutgranskning, README, PDF och `v1.0` | – | – |
+
+**Reflektion efter 15 dagar:**
+- De flesta felen hittades när jag *använde* programmet på fel sätt med flit, inte när jag skrev koden. Inmatning och filer, alltså gränsen mot omvärlden, stod för över hälften av felen.
+- De automatiska testerna kom för sent (dag 12). Hade de funnits från dag 3 hade F7, F8 och F13 troligen hittats direkt när inmatningskoden skrevs.
+- Att skriva dagbok varje dag gjorde rapporten mycket lättare. Fallstudien, spårbarhetsmatrisen och tabellen över felen kunde byggas direkt från anteckningarna i stället för ur minnet.
+
+**Commits:**
+- `docs: slutlig README med testresultat och kända begränsningar`
+- `docs: teknisk rapport slutversion + PDF`
+- `chore: tagga v1.0`
