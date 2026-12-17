@@ -2,7 +2,7 @@
 
 Administrationsprogram för ett mindre passagesystem. Programmet körs i terminalen och simulerar kortläsare, dörr och statuslampa. Det behövs ingen fysisk kortläsare eller Arduino.
 
-> **Status:** Alla funktionella krav är implementerade. Kortregistret sparas i fil, och felaktigt filinnehåll hanteras kontrollerat. 123 automatiska kontroller går igenom. Teknisk rapport finns som utkast.
+> **Status:** Klar – version `v1.0`. Alla funktionella krav och VG-kravet på fillagring är uppfyllda. Programmet byggs utan varningar, och 123 automatiska kontroller går igenom. Se [teknisk rapport](docs/teknisk_rapport.md) och [utvecklingsdagbok](docs/dagbok.md).
 
 ## Funktioner
 
@@ -85,6 +85,34 @@ Testerna kan också köras direkt med `build/passage_tests`. Utskriften visar an
 | `input` | Kortnummer på 4/16/17 tecken, för långa rader, felaktiga menyval, j/n-frågor, EOF |
 
 Se [docs/dagbok.md](docs/dagbok.md) för manuella tester och de fel (F1–F14) som hittats och åtgärdats under arbetet.
+
+### Testresultat (v1.0)
+
+| Test | Resultat |
+|------|----------|
+| Automatiska tester: 5 sviter, 123 kontroller | 0 fel |
+| Bygge från ren utcheckning, Debug och Release, `-DPASSAGE_WERROR=ON` | Inga varningar |
+| Manuella testfall T1–T14 (normalfall, gränsfall, felaktig indata, filfel) | Alla godkända |
+| Plattform | Testat på Windows 11 med GCC 16.1 (MinGW). Ej testat på Linux/macOS |
+
+Exempel på gränsfall och felaktig indata som testas automatiskt:
+
+| Indata | Förväntat beteende |
+|--------|--------------------|
+| Kortnummer `123` / `0042` / 16 siffror / 17 siffror | Avvisas / godkänns / godkänns / "För långt kortnummer" |
+| Kortnummer `0042` två gånger | Andra försöket avvisas |
+| Menyval `a`, `99`, `3abc` | Felmeddelande och ny fråga, ingen loop |
+| Stdin tar slut (EOF) | Programmet avslutas kontrollerat |
+| Datafil med felaktiga rader | Raderna hoppas över med radnummer och orsak, original sparas som `.bak` |
+
+### Förbättringar efter testning
+
+De viktigaste förbättringarna som testningen ledde till:
+
+1. **`scanf` ersattes av radbaserad inmatning** (`read_line` + `strtol`). Det gör programmet robust mot bokstäver, för långa rader och EOF (F1, F7, F8, F13). Inmatningslogiken finns nu på ett ställe i stället för i varje menyval, vilket gör den lättare att underhålla och testa.
+2. **Validering av varje rad i datafilen** (F10). Data från filen följer samma regler som data från tangentbordet, och felaktigt innehåll rapporteras i stället för att tyst bli fel data.
+3. **Säker sparning via temporär fil** (F11). Registret kan inte bli halvskrivet om sparningen avbryts.
+4. **Beslutet vid kortskanning flyttades till en ren funktion** (`access_check`). Den viktigaste affärsregeln kan nu testas automatiskt utan utskrifter eller väntan, och `main.c` gick från ca 250 till ca 90 rader.
 
 ## Struktur
 
@@ -182,7 +210,9 @@ Dra kortet (ange kortnummer): 0042
 [LAMPA: SLÄCKT]
 ```
 
-## Kända fel
+## Fel som hittats och åtgärdats
+
+Alla fel som hittades under utvecklingen är åtgärdade. Reproduktion, orsak och kontroll för varje fel finns i [dagboken](docs/dagbok.md).
 
 | ID | Beskrivning | Status |
 |----|-------------|--------|
@@ -200,3 +230,11 @@ Dra kortet (ange kortnummer): 0042
 | F12 | Första raden avvisades om filen var sparad med UTF-8 BOM (Notepad/PowerShell) | Åtgärdad dag 11 |
 | F13 | Kortnummer med exakt 16 siffror avvisades som för långt (hittat av automatiskt test) | Åtgärdad dag 12 |
 | F14 | Heltalsöverspill i storleksberäkningen för `realloc` (hittat vid kodgranskning) | Åtgärdad dag 13 |
+
+## Kända begränsningar
+
+- Programmet är bara byggt och testat på Windows. Koden för Linux/macOS (`nanosleep`, `rename`) finns men har inte körts.
+- Datafilen har ingen rubrikrad eller version. En annan textfil med rader i rätt format tolkas som ett kortregister.
+- Datum valideras bara till format, månad 1–12 och dag 1–31. Ett omöjligt datum som `2026-02-31` i en handredigerad fil godkänns.
+- Kort kan inte tas bort (inget krav).
+- Datafilen är inte skyddad mot att två instanser av programmet skriver samtidigt.
